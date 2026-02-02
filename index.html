@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pace Rechner</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 18px;
+      width: 340px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    }
+    h1 {
+      margin: 0 0 12px 0;
+      font-size: 1.4rem;
+      text-align: center;
+    }
+    h2 {
+      font-size: 1.05rem;
+      margin-top: 18px;
+    }
+    label {
+      font-weight: 600;
+      margin-top: 8px;
+      display: block;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      margin-top: 4px;
+      font-size: 1rem;
+    }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .result {
+      margin-top: 10px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .divider {
+      height: 1px;
+      background: #e5e7eb;
+      margin: 18px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>?? Pace Rechner</h1>
+
+    <h2>km ? Pace</h2>
+    <label>Pace (min:sek / km)</label>
+    <input id="pace" placeholder="z.B. 4:30" />
+
+    <label>oder Geschwindigkeit (km/h)</label>
+    <input id="speed" type="number" step="0.1" placeholder="z.B. 13.5" />
+
+    <button onclick="convertPaceSpeed()">Umrechnen</button>
+    <div class="result" id="psResult"></div>
+
+    <div class="divider"></div>
+
+    <h2>Zielzeit ? Pace</h2>
+    <label>Distanz</label>
+    <select id="distance">
+      <option value="5">5 km</option>
+      <option value="10">10 km</option>
+      <option value="15">15 km</option>
+      <option value="21.097">Halbmarathon</option>
+    </select>
+
+    <label>Zielzeit (hh:mm:ss)</label>
+    <input id="targetTime" placeholder="z.B. 1:35:00" />
+
+    <button onclick="calculateTarget()">Berechnen</button>
+    <div class="result" id="targetResult"></div>
+  </div>
+
+  <script>
+    function convertPaceSpeed() {
+      const pace = document.getElementById('pace').value;
+      const speed = parseFloat(document.getElementById('speed').value);
+      let output = '';
+
+      if (pace) {
+        const [m, s] = pace.split(':').map(Number);
+        const paceMin = m + s / 60;
+        const kmh = 60 / paceMin;
+        output = `${kmh.toFixed(2)} km/h`;
+      } else if (!isNaN(speed)) {
+        const paceMin = 60 / speed;
+        const m = Math.floor(paceMin);
+        const s = Math.round((paceMin - m) * 60).toString().padStart(2, '0');
+        output = `${m}:${s} min/km`;
+      } else {
+        output = 'Bitte Pace oder km/h eingeben';
+      }
+
+      document.getElementById('psResult').innerText = output;
+    }
+
+    function calculateTarget() {
+      const dist = parseFloat(document.getElementById('distance').value);
+      const time = document.getElementById('targetTime').value;
+      if (!time) {
+        document.getElementById('targetResult').innerText = 'Bitte Zielzeit eingeben';
+        return;
+      }
+
+      const parts = time.split(':').map(Number);
+      const totalMinutes = (parts.length === 3)
+        ? parts[0] * 60 + parts[1] + parts[2] / 60
+        : parts[0] + parts[1] / 60;
+
+      const paceMin = totalMinutes / dist;
+      const m = Math.floor(paceMin);
+      const s = Math.round((paceMin - m) * 60).toString().padStart(2, '0');
+      const kmh = 60 / paceMin;
+
+      document.getElementById('targetResult').innerHTML = `Pace: ${m}:${s} min/km<br>Tempo: ${kmh.toFixed(2)} km/h`;
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
